@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ランダムテキストジェネレーター</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Hiragino Kaku Gothic ProN', 'メイリオ', sans-serif;
+    background: #0f0f13;
+    color: #e8e8e8;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+  }
+  h1 { font-size: 1.3rem; color: #666; letter-spacing: 0.2em; margin-bottom: 28px; }
+  .controls {
+    display: flex; gap: 10px; margin-bottom: 22px;
+    flex-wrap: wrap; justify-content: center;
+  }
+  button {
+    padding: 12px 22px; border: none; border-radius: 8px;
+    font-size: 0.92rem; cursor: pointer; font-family: inherit;
+    font-weight: bold; transition: transform 0.1s;
+  }
+  button:active { transform: scale(0.97); }
+  #btn-random {
+    background: linear-gradient(135deg, #6e40c9, #d63384);
+    color: #fff; padding: 14px 36px; font-size: 1rem; letter-spacing: 0.04em;
+  }
+  #btn-p1 { background: #1a3a5c; color: #7ec8e3; border: 1px solid #2a5a8c; }
+  #btn-p2 { background: #2d3b1e; color: #aada77; border: 1px solid #4a6830; }
+  #btn-p3 { background: #3b1a1a; color: #e07070; border: 1px solid #6b3030; }
+  .badge {
+    display: inline-block; padding: 4px 14px; border-radius: 20px;
+    font-size: 0.78rem; font-weight: bold; letter-spacing: 0.06em;
+    margin-bottom: 14px; opacity: 0; transition: opacity 0.3s;
+  }
+  .badge.show { opacity: 1; }
+  .badge.p1 { background: #1a3a5c; color: #7ec8e3; border: 1px solid #2a5a8c; }
+  .badge.p2 { background: #2d3b1e; color: #aada77; border: 1px solid #4a6830; }
+  .badge.p3 { background: #3b1a1a; color: #e07070; border: 1px solid #6b3030; }
+  #output {
+    max-width: 780px; width: 100%; background: #17171f;
+    border-radius: 12px; padding: 32px; font-size: 1rem;
+    line-height: 2.1; min-height: 200px; border: 1px solid #2a2a38;
+    white-space: pre-wrap; word-break: break-all;
+    transition: opacity 0.2s; color: #ddd;
+  }
+  #output.fade { opacity: 0; }
+  .placeholder { color: #444; font-style: italic; }
+  #copy-btn {
+    margin-top: 14px; background: #252535; color: #888;
+    border: 1px solid #333; font-size: 0.82rem; padding: 8px 18px;
+  }
+  #copy-btn:hover { background: #303045; }
+</style>
+</head>
+<body>
+<h1>Random Text Generator</h1>
+<div class="controls">
+  <button id="btn-random">🎲 ランダム生成</button>
+  <button id="btn-p1">🔬 パターン1</button>
+  <button id="btn-p2">🧓 パターン2</button>
+  <button id="btn-p3">💀 パターン3</button>
+</div>
+<div class="badge" id="badge"></div>
+<div id="output"><span class="placeholder">ボタンを押してテキストを生成してください</span></div>
+<button id="copy-btn">📋 コピー</button>
+
+<script>
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const pickN = (a, n) => [...a].sort(() => Math.random() - 0.5).slice(0, n);
+const num = (min, max, dec=0) => {
+  const v = Math.random() * (max - min) + min;
+  return dec ? v.toFixed(dec) : Math.floor(v);
+};
+
+// ====================================================
+// パターン1：ガチめの科学・専門知識風
+// ====================================================
+const p1 = {
+  fields: [
+    "海馬CA1野における長期増強（LTP）",
+    "前頭前皮質-扁桃体間の機能的結合",
+    "ミトコンドリアのダイナミクスと細胞老化",
+    "腸内フローラ多様性と精神疾患の相関",
+    "CRISPR-Cas9を用いた標的ゲノム編集",
+    "概日リズムを制御するCLOCK遺伝子群",
+    "テロメア短縮と複製老化の分子機構",
+    "オートファジーフラックスと神経変性疾患",
+    "免疫チェックポイント分子PD-1/PD-L1経路",
+    "量子コヒーレンスと光合成系II効率",
+    "スプライシング変異体と疾患表現型",
+    "骨髄由来マクロファージの可塑性制御",
+    "mTORC1-S6K1シグナル軸と筋萎縮",
+    "エピジェネティック時計とバイオエイジング",
+    "神経幹細胞ニッチにおけるWntシグナル",
+  ],
+  methods: [
+    a => `を対象とした二重盲検RCT（n=${num(800,4000)}）において`,
+    a => `に関するメタ解析（対象論文${num(18,94)}報、総被験者数${num(5000,80000)}名）から`,
+    a => `についてシングルセルRNAシーケンシング（${num(8000,60000)}細胞）を適用したところ`,
+    a => `を用いた縦断的コホート研究（追跡期間${num(5,18)}年）の解析において`,
+    a => `に対してChIP-seqおよびATAC-seqを組み合わせた多層エピゲノム解析から`,
+    a => `を対象とした動物実験（${pick(["C57BL/6","BALB/c","Sprague-Dawley"])}マウス、${pick(["雄性","雌性"])}、${num(6,16)}週齢）において`,
+    a => `についてフローサイトメトリーおよびウエスタンブロット法を組み合わせた検証系により`,
+  ],
+  findings: [
+    () => `統計的有意差が確認された（p=${(Math.random()*0.005).toFixed(4)}、Cohen's d = ${num(4,18,1)/10}）`,
+    () => `対照群比${num(18,65)}%の有意な変化が観測された（95%CI: ${num(10,25)}.${num(1,9)}–${num(40,70)}.${num(1,9)}）`,
+    () => `用量依存的な応答が検出され（r²=${num(60,95)/100}）、モデルへの良好な適合が示された`,
+    () => `${num(2,8)}種類のバイオマーカーが同時に有意変動した（FDR補正後q<0.01）`,
+    () => `従来報告と比較して約${num(15,45)/10}倍の効果量が再現された（Hedges' g = ${num(5,20,1)/10}）`,
+    () => `ノックダウン実験において当該表現型が完全に消失し（rescue率${num(85,99)}%）、因果性が確認された`,
+  ],
+  mechanisms: [
+    "AMPK-PGC-1α経路を介した転写制御として",
+    "NF-κBp65のSerine276リン酸化を起点とした炎症カスケードの活性化を通じて",
+    "H3K27me3の脱メチル化によるクロマチン開口性上昇に伴い",
+    "ERKとJNKの拮抗的リン酸化バランスの変化を介して",
+    "mRNA 5'UTRのIRESを経由した非典型的翻訳開始として",
+    "ミトコンドリア膜電位の変動に起因するカルシウムシグナルの再分配として",
+    "VEGF-Notch-Deltaシグナルのフィードバックループ制御を通じて",
+  ],
+  discussions: [
+    () => `この知見は${pick(["Smith","Kumar","Li","Nakamura","García"])} et al.（${num(2018,2025)}）の報告と概ね一致しつつも、${pick(["細胞種特異性","組織間差","性差","年齢依存性"])}の点で新たな視座を提供する。`,
+    () => `従来モデルでは${pick(["説明困難","予測不能","再現性不良"])}であったデータに対する解釈が初めて可能となった。`,
+    () => `本結果は${pick(["アルツハイマー病","2型糖尿病","難治性うつ病","免疫関連疾患","加齢性筋萎縮"])}の病態理解および治療標的同定に直結する可能性がある。`,
+    () => `多変量解析（共変量：${pick(["年齢・性別・BMI","遺伝的多型・環境因子","教育歴・睡眠習慣"])}調整後）でも頑健性が確認された。`,
+    () => `単一細胞レベルの不均一性を考慮した解析により、バルク解析では見過ごされてきた細胞サブポピュレーション特異的な応答が明らかになった。`,
+  ],
+  conclusions: [
+    () => `今後はヒト臨床コホートでの検証および薬理学的標的としての実用化に向けた橋渡し研究が急務である。`,
+    () => `空間トランスクリプトミクスとの統合により、組織レベルの分子地図の構築が射程に入った。`,
+    () => `機械学習ベースのマルチオミクス統合解析を通じた予後バイオマーカーパネルの確立が次のマイルストーンとなろう。`,
+    () => `本知見はゲノム・エピゲノム・プロテオームの三層統合モデルの再構築を迫るものであり、今後のパラダイムシフトが期待される。`,
+  ],
+  gen() {
+    const field = pick(this.fields);
+    const method = pick(this.methods)(field);
+    const paragraphs = [];
+    paragraphs.push(
+      `　${field}${method}、${pick(this.findings)()}。${pick(this.mechanisms)}${pick(this.findings)()}ことが確認された。`
+    );
+    paragraphs.push(
+      `　${pick(this.discussions)()}${pick(this.discussions)()}`
+    );
+    const field2 = pick(this.fields.filter(f => f !== field));
+    paragraphs.push(
+      `　一方、${field2}との相互作用を検討したところ、${pick(this.mechanisms)}${pick(this.findings)()}という知見が得られた。これは${pick(this.discussions)()}`
+    );
+    paragraphs.push(`　${pick(this.conclusions)()}`);
+    return paragraphs.join("\n\n");
+  }
+};
+
+// ====================================================
+// パターン2：おばあちゃんの知恵袋・生活の裏ワザ風
+// ====================================================
+const p2 = {
+  openers: [
+    "あのねえ、これはお母さんのお母さん、つまりひいおばあちゃんから教わったんだけどね、",
+    "ちょっと聞いてほしいんだけど、こういうことってあんまり知られてないのよ。",
+    "昔から言われてることなんだけど、最近の人はあんまり知らないみたいで。",
+    "うちではずっとこうやってきたんだけどね、教えてあげようかと思って。",
+    "これね、ご近所さんに話したら「知らなかった！」って言われたから、きっと役に立つと思うよ。",
+    "これはね、もう何十年もうちでやってきた方法なんだけど。",
+  ],
+  tips: [
+    { area: "掃除", body: "重曹とクエン酸をね、2対1で混ぜてお湯に溶かすと、シンク周りのぬめりがきれいに取れるのよ。月に1回やるだけで全然違うから。市販の洗剤より体に優しいし、においも残らないの。" },
+    { area: "掃除", body: "古くなったストッキングをハンガーに被せてね、静電気でほこりを集めるとすごく楽なのよ。はたき代わりに使えるし、捨てる前にもうひと働きしてもらえるでしょう。" },
+    { area: "掃除", body: "お風呂の鏡にね、薄めたシャンプーを塗って乾かしておくと、しばらく曇らなくなるのよ。昔は曇り止めなんて売ってなかったから、みんなこうしてたの。" },
+    { area: "掃除", body: "まな板の黒ずみはね、粗塩とレモンの切れ端で擦ると白くなるのよ。漂白剤みたいに手が荒れないし、食材に匂いも移らないからおすすめよ。" },
+    { area: "料理", body: "玉ねぎを切る前に30分だけ冷凍庫に入れておくとね、目が全然染みないのよ。水の中で切るより楽だし、味も変わらないの。知ってた？" },
+    { area: "料理", body: "きゅうりはね、切る前にへたの部分をくっつけたまま塩をふって、まな板の上でくるくる転がすの。アクが抜けてね、ぬか漬けにしたときの色がきれいになるのよ。" },
+    { area: "料理", body: "パスタを茹でるときね、沸騰したお湯に入れたらすぐ火を止めて蓋をするといいの。10分くらいそのままにすれば茹で上がってるのよ。ガス代が全然違うから試してみて。" },
+    { area: "料理", body: "揚げ物の油がね、くたびれてきたら生姜の薄切りを入れてひと煮立ちさせるといいのよ。においが取れてもうすこし使えるようになるの。昔は油が貴重だったからね。" },
+    { area: "健康", body: "朝起きたらね、白湯を一杯飲む習慣をつけるといいって、ずっと言われてきたのよ。胃腸が目覚めてね、お通じも良くなるの。冷たい水よりずっと体に優しいわよ。" },
+    { area: "健康", body: "足が冷える夜はね、寝る前に生姜をすりおろしたお湯に足を10分つけると全然違うのよ。血のめぐりが良くなってね、ぐっすり眠れるようになるから。" },
+    { area: "健康", body: "目が疲れたときはね、40度くらいのお湯で絞ったタオルを目に当てるといいのよ。5分くらいで楽になるから。スマホやテレビを見たあとにやってみて。" },
+    { area: "収納", body: "靴の中にね、新聞紙を丸めて入れて一晩置くと、湿気と嫌なにおいが取れるのよ。コーヒーかすを乾かしたものを入れるのも同じ効果があるって最近知ったわ。" },
+    { area: "収納", body: "タンスの引き出しにね、乾燥させたお茶の葉を小袋に入れて入れておくと、防虫になるしいい匂いが続くのよ。昔は防虫剤なんてなかったからみんなやってたの。" },
+    { area: "植物", body: "お米のとぎ汁でね、観葉植物に水やりするといいのよ。栄養があるのかしら、なんかよく育つの。捨てるくらいならそっちに使ってあげなさいって、お母さんがよく言ってたわ。" },
+    { area: "植物", body: "花瓶の水にね、10円玉を1枚入れておくと花が長持ちするのよ。銅に殺菌効果があるんだって。昔からそうしてたけど、最近ちゃんと理由があるって聞いて納得したわ。" },
+  ],
+  transitions: [
+    "それでね、","あとね、","そういえばね、","ついでに言うとね、",
+    "これも大事なんだけど、","もうひとつ教えてあげようかしら。","話は変わるけどね、",
+  ],
+  reactions: [
+    "うちの人もびっくりしてたわ。","ご近所さんに教えたら喜んでたよ。",
+    "お母さんも同じこと言ってたの。","試したらほんとだったから。",
+    "最初は半信半疑だったけどね。","知ってて損はないと思うよ。",
+  ],
+  endings: [
+    "覚えておくといつか絶対役に立つから、頭の片隅に入れておいてね。",
+    "難しいことは何もないから、一度試してみてね。",
+    "こういう小さいこと、積み重ねると生活が楽になるのよ。",
+    "お母さんもおばあちゃんも、こういうことをいっぱい知ってたんだなって最近思うわ。",
+  ],
+  gen() {
+    const chosen = pickN(this.tips, 4 + Math.floor(Math.random() * 3));
+    let t = `　${pick(this.openers)}${chosen[0].body}\n\n`;
+    for (let i = 1; i < chosen.length; i++) {
+      t += `　${pick(this.transitions)}${pick(this.reactions)}${chosen[i].body}\n\n`;
+    }
+    t += `　${pick(this.endings)}`;
+    return t;
+  }
+};
+
+// ====================================================
+// パターン3：意味不明な長文ミーム風
+// ====================================================
+const p3 = {
+  fragments: [
+    "そもそもの話をすると地球って丸いじゃないですか",
+    "あのさ待ってちょっと待って",
+    "これマジで言ってる？",
+    "コンビニのレジ袋有料化の真相を知ってる人間がどれだけいるんですかね",
+    "猫って実は量子力学的に液体なの知ってますか",
+    "昨日の夢で祖母がビットコインの話してたんですよ普通に",
+    "うちの犬がここ三日間ずっと南西向いて吠えてるんですけど誰か理由知ってます",
+    "人間の歯が一本だけ金属だったら中世では処刑されてたらしい",
+    "パン耳捨てると国が傾くって江戸時代の書物に書いてあったらしいですよ",
+    "信号の赤って本当は青なのに全人類が赤だと思わされてきただけ説",
+    "ちなみにこれ全部嘘です",
+    "いや本当に",
+    "真顔で言ってますよ",
+    "なんか話がとんでもない方向に行ってる気がするけど続けます",
+    "ところでかつ丼って何で丼なんですかね皿じゃだめだったのかな",
+    "この話のオチがわかった人は全員天才です",
+    "なにこれ怖い",
+    "待って普通に意味わかんない",
+    "誰か助けてくれ",
+    "でもこれが現実なんですよ奥さん",
+    "話を戻すと最初から話なんかなかったんです",
+    "シュレーディンガーの猫ってつまりスーパーマリオのことだったんですよね概念的に",
+    "こんな長文読んでる時点で負けですよあなたの負け",
+    "とはいえまあ人生ってそういうもんですよね",
+    "え待って今何の話でしたっけ",
+    "そういえば昨日スーパーでカートが暴走してたんですよね理由は不明",
+    "宇宙の膨張速度と近所のラーメン屋の値上がりペースがほぼ一致してるって知ってます？",
+    "人類がまだ解明していない謎のひとつに「なぜ傘は必要なときにない」があります",
+    "ここだけの話なんですけど月って毎日同じやつじゃないらしいですよ",
+    "話は全然関係ないんですけどチーズって何なんですかね本質的に",
+    "つまり何が言いたいかというと何も言いたくなかった",
+    "知らんけど",
+    "以上です",
+    "いや以上じゃないんですよ",
+    "ていうかこれ読んでる人いるんですか",
+    "いたらすごい。偉い。",
+    "ちょっと待ってください今大事なことを忘れた気がする",
+    "あ思い出した。でも言わない",
+    "???",
+    "考えてみれば人間って毎日よく生きてますよね偉くないですか",
+    "今日も一日おつかれさまでした",
+    "なんか感動してきた",
+    "あれ泣いてる？泣いてない",
+    "全部夢です",
+  ],
+  connectors: [
+    "つまり、","要するに、","だから何が言いたいかというと、",
+    "本題に入りますが、","ここで重要なのが、","話は変わりますが、",
+    "ちなみに余談なんですけど、","なぜかというと、","そこで問題になるのが、",
+    "これが本当の意味での話なんですけど、","で、何の話でしたっけ。","ところで、",
+    "突然ですが、","なんか、","ということで、",
+  ],
+  gen() {
+    const frags = pickN(this.fragments, 12 + Math.floor(Math.random() * 8));
+    let t = "";
+    let i = 0;
+    while (i < frags.length) {
+      const r = Math.random();
+      if (r < 0.25 && i > 0) {
+        t += `\n\n　${pick(this.connectors)}`;
+      } else if (i === 0) {
+        t += "　";
+      } else {
+        t += "　";
+      }
+      t += frags[i];
+      const r2 = Math.random();
+      if (r2 < 0.15) t += "wwww";
+      else if (r2 < 0.3) t += "w";
+      t += "。";
+      if (Math.random() < 0.3) t += "\n\n";
+      i++;
+    }
+    return t.trim();
+  }
+};
+
+// ====================================================
+// UI
+// ====================================================
+const PATTERNS = [
+  { gen: () => p1.gen(), cls: "p1", label: "🔬 パターン1：ガチめの科学・専門知識風" },
+  { gen: () => p2.gen(), cls: "p2", label: "🧓 パターン2：おばあちゃんの知恵袋風" },
+  { gen: () => p3.gen(), cls: "p3", label: "💀 パターン3：意味不明な長文ミーム風" },
+];
+
+const output = document.getElementById("output");
+const badge  = document.getElementById("badge");
+
+function generate(idx) {
+  if (idx === undefined) idx = Math.floor(Math.random() * 3);
+  const p = PATTERNS[idx];
+  output.classList.add("fade");
+  setTimeout(() => {
+    output.textContent = p.gen();
+    output.classList.remove("fade");
+    badge.className = "badge show " + p.cls;
+    badge.textContent = p.label;
+  }, 150);
+}
+
+document.getElementById("btn-random").addEventListener("click", () => generate());
+document.getElementById("btn-p1").addEventListener("click", () => generate(0));
+document.getElementById("btn-p2").addEventListener("click", () => generate(1));
+document.getElementById("btn-p3").addEventListener("click", () => generate(2));
+document.getElementById("copy-btn").addEventListener("click", () => {
+  const txt = output.textContent;
+  if (txt) {
+    navigator.clipboard.writeText(txt).then(() => {
+      const b = document.getElementById("copy-btn");
+      b.textContent = "✅ コピー完了";
+      setTimeout(() => b.textContent = "📋 コピー", 1500);
+    });
+  }
+});
+</script>
+</body>
+</html>
